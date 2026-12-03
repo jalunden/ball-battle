@@ -55,6 +55,18 @@ function beginFromMenu(){trackGameEvent('match_start');const splash=document.que
  const moving=Math.abs(a.vx)>35, stride=state==='over'&&celebrationTime>1.05?Math.sin(now*8+(a===p?0:1))*15:moving?Math.sin(a.run)*12:Math.sin(now*2.5)*2;
  const dance=danceMove(a),dancePhase=now*8+(a===p?0:1.4);const armSwing=party&&celebrationTime>1.05?(dance===0?Math.sin(dancePhase*1.3)*35:dance===1?Math.sin(dancePhase)*10:dance===2?Math.sin(dancePhase)*42:dance===3?Math.sin(dancePhase)*30:dance===4?Math.cos(dancePhase*2)*42:dance===5?Math.sin(dancePhase)*25:dance===6?Math.sin(dancePhase*1.2)*47:Math.sin(dancePhase*2)*36):moving?stride*.65:Math.sin(now*2)*2;
  const kickActive=a.kick>0,bounce=party&&celebrationTime>1.05?(dance===1?Math.abs(Math.sin(dancePhase*.4))*4:dance===0?Math.abs(Math.sin(dancePhase))*7:dance===5?Math.abs(Math.sin(dancePhase*.7))*43:Math.abs(Math.sin(dancePhase))*26):winning?Math.sin(now*9)*13:0;
+ // Visual pose only: no changes to movement, collisions or combat.
+ const live=state==='play'&&!party&&!losing&&!winning;
+ const speed=live?clamp(Math.abs(a.vx)/300,0,1):0;
+ const dir=Math.abs(a.vx)>12?Math.sign(a.vx):a.face;
+ const running=live&&a.onGround&&!kickActive&&a.hurt<=0;
+ const gait=running?speed:0;
+ const airborne=live&&!a.onGround&&!kickActive;
+ const landing=live&&a.onGround?clamp(a.land/.18,0,1):0;
+ const kickPhase=kickActive?Math.sin(Math.PI*clamp(1-a.kick/.31,0,1)):0;
+ const crouch=landing*9+(airborne?5:0);
+ const bodyBob=live?(gait*3*(1-Math.cos(a.run*2))):0;
+ const lean=live?(kickActive?-a.face*.15*kickPhase:running?dir*.25*gait:0):0;
  g.save();g.translate(a.x,a.y-bounce);if(chaosMode==='giants')g.scale(1.28,1.28);
  if(party&&celebrationTime>1.05){if(dance===2)g.rotate(Math.sin(dancePhase*.5)*.6);else if(dance===4)g.rotate(Math.sin(dancePhase*2)*.22);else if(dance===6)g.rotate(Math.sin(dancePhase*.8)*.27);else g.rotate(Math.sin(dancePhase)*.12);if(dance===1)g.translate(Math.sin(dancePhase*.4)*35,0);if(dance===3)g.scale(1+Math.sin(dancePhase)*.055,1-Math.sin(dancePhase)*.04)} else if(losing)g.rotate(Math.PI/2+Math.sin(now*22)*.18);else if(a.hurt>0)g.rotate(Math.sin(now*25)*.13);else if(!a.onGround)g.rotate(clamp(a.vx/1500,-.22,.22));
  if(a.inv>0&&Math.floor(now*18)%2===0)g.globalAlpha=.55;
@@ -64,22 +76,36 @@ function beginFromMenu(){trackGameEvent('match_start');const splash=document.que
  g.save();g.shadowColor='#020814';g.shadowBlur=18;ellipse(0,4,29,6,'#051025a0');g.restore();
  // Longer, articulated legs with distinct pants, kneepads and boots.
  for(const side of [-1,1]){
-  const shift=side*stride, hip=side*12, knee=side*14+shift*.52, foot=side*16+shift;
-  line(hip,-61,knee,-33,18,deep);line(knee,-33,foot,-10,16,base);
-  plate([[knee-8,-36],[knee+8,-36],[knee+9,-27],[knee-8,-26]],accent);
-  plate([[foot-12,-15],[foot+9,-15],[foot+14,-4],[foot-13,-4]],deep);
-  line(foot-9,-7,foot+10,-7,2,accent);
+  const phase=a.run+(side===1?Math.PI:0);
+  const step=Math.sin(phase), lift=Math.max(0,Math.cos(phase))*gait;
+  const shift=live?dir*step*24*gait:side*stride;
+  const hip=side*12, hipY=-61+crouch-bodyBob;
+  const knee=side*14+shift*.58+dir*(lift*9+landing*7+(airborne?side*5+7:0));
+  const kneeY=-33-lift*13+landing*3-(airborne?9:0);
+  const foot=side*16+shift+(airborne?dir*side*9:0);
+  const footY=-10-lift*19-(airborne?12+side*4:0);
+  // The existing kick effect supplies the kicking leg; keep only the support leg.
+  if(live&&kickActive&&side===a.face&&kickPhase>.18)continue;
+  line(hip,hipY,knee,kneeY,18,deep);line(knee,kneeY,foot,footY,16,base);
+  plate([[knee-8,kneeY-3],[knee+8,kneeY-3],[knee+9,kneeY+6],[knee-8,kneeY+7]],accent);
+  plate([[foot-12,footY-5],[foot+9,footY-5],[foot+14,footY+6],[foot-13,footY+6]],deep);
+  line(foot-9,footY+3,foot+10,footY+3,2,accent);
  }
+ g.save();g.translate(0,crouch-bodyBob);g.translate(0,-61);g.rotate(lean);g.translate(0,61);
  // Athletic torso silhouette: shoulder armor, jacket panels, belt and chest detail.
  plate([[-18,-110],[18,-110],[27,-92],[22,-61],[-22,-61],[-27,-92]],base);
  plate([[-14,-105],[14,-105],[17,-72],[0,-67],[-17,-72]],deep);
  plate([[-5,-103],[5,-103],[10,-75],[0,-69],[-10,-75]],accent);
  g.save();g.globalCompositeOperation='screen';g.fillStyle=metallicFill(-25,-110,50,50,'#ffffff00','#ffffff38','#ffffff00');g.beginPath();g.moveTo(-18,-108);g.lineTo(0,-110);g.lineTo(-5,-64);g.lineTo(-19,-72);g.closePath();g.fill();g.restore();rounded(-24,-69,48,8,2,'#172137');rounded(-7,-69,14,8,2,accent);
  for(const side of [-1,1]){
-  const sx=side*24,elbow=side*(35+armSwing*.2),handX=side*(37+armSwing*.3),handY=-73+(side===1?armSwing:-armSwing);
+  const swing=live? -side*Math.sin(a.run)*gait*19*dir:0;
+  const sx=side*24,elbow=side*(35+armSwing*.2)+swing*.65,
+    handX=side*(37+armSwing*.3)+swing*1.35,
+    handY=-73+(side===1?armSwing:-armSwing)-gait*7-(airborne?12:0);
+  const elbowY=-81+(live?Math.abs(swing)*.2:0);
   plate([[side*17,-107],[side*31,-105],[side*34,-91],[side*22,-88]],deep);
-  line(sx,-94,elbow,-81,15,base);line(elbow,-81,handX,handY,12,skin);
-  line(elbow,-81,handX,handY,3,deep);
+  line(sx,-94,elbow,elbowY,15,base);line(elbow,elbowY,handX,handY,12,skin);
+  line(elbow,elbowY,handX,handY,3,deep);
   g.save();g.shadowColor=accent;g.shadowBlur=equipment==='plasma'||equipment==='thunder'?18:0;ellipse(handX,handY,8,9,skin);rounded(handX-6,handY-7,12,5,2,accent);g.restore();
  }
  // Neck, angular jaw and anime face (smaller head, no rosy cheeks).
@@ -117,7 +143,7 @@ function beginFromMenu(){trackGameEvent('match_start');const splash=document.que
    plate([[-29,-164],[-11,-184],[13,-190],[31,-170],[19,-160]],'#bf2c40');
    rounded(-29,-166,58,9,4,'#f3f2ee');ellipse(31,-169,8,8,'#f3f2ee');
  }
- if(a===p)drawCosmetics();characterLighting(accent);if(kickActive){
+ if(a===p)drawCosmetics();characterLighting(accent);g.restore();if(kickActive){
    const direction=a.face, phase=1-a.kick/.31, extension=Math.sin(Math.PI*Math.min(1,phase))*1.0;
    const footX=direction*(32+83*extension),footY=-48-12*extension;
    g.save();g.shadowColor=accent;g.shadowBlur=18*extension;

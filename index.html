@@ -122,7 +122,7 @@ const hair=[[-24,-167,48,10],[-24,-157,48,5],[-24,-152,9,13],[-15,-152,9,7],[-6,
 for(const [x,y,w,h] of hair)px(x,y,w,h,'#17191b');
 px(-20,-165,11,5,'#36383b');px(-8,-167,10,5,'#292b2e');px(4,-164,10,5,'#343639');px(15,-160,6,7,'#25272a');
 for(const x of [-16,4]){px(x,-142,12,2,'#44352a');px(x,-138,12,8,'#fff5df');px(x+4,-138,6,8,'#3db71c');px(x+6,-137,3,6,'#183b13');px(x+4,-138,2,2,'#e2ffc5')}
-px(-2,-129,4,3,'#c58255');px(-7,-123,14,2,'#713e30');px(-9,-125,2,2,'#713e30');px(7,-125,2,2,'#713e30');px(-5,-121,10,1,'#f1b58b');
+px(-2,-129,4,3,'#c58255');px(-5,-123,10,2,'#80513b');px(-3,-121,6,1,'#d58b5e');
 for(const side of [-1,1]){g.save();g.scale(side,1);px(13,-171,10,6,'#237e13');px(17,-176,9,6,'#329f18');px(21,-181,7,6,'#55cc24');px(24,-185,5,5,'#83ec42');px(14,-170,4,4,'#67d82c');px(19,-175,3,4,'#91f34e');px(23,-180,2,4,'#b2ff72');g.restore()}
 g.restore();return;}const [base,accent,deep]=customSkin?customSkin.slice(4,7):colors[costume]||colors.cyber;
  const moving=Math.abs(a.vx)>35, stride=state==='over'&&celebrationTime>1.05?Math.sin(now*8+(a===p?0:1))*15:moving?Math.sin(a.run)*12:Math.sin(now*2.5)*2;
@@ -495,7 +495,7 @@ const nwBackdrop=backdrop;backdrop=function(){const d=nwMaps.find(d=>d[0]===worl
  g.fillStyle=top;g.fillRect(0,410,960,130);g.strokeStyle=accent+'66';g.lineWidth=2;for(let i=0;i<8;i++){g.beginPath();g.moveTo(0,420+i*16);g.lineTo(960,420+i*16);g.stroke()}g.restore()};
 const nwScenery=sceneryKind;sceneryKind=function(){return world.value.startsWith('nw_')?'photo':nwScenery()};
 const nwAtmos=atmosphere;atmosphere=function(){if(!world.value.startsWith('nw_'))nwAtmos()};
-nwSync();document.title='Ball Battle 7.3.5 — New Worlds & Skins';document.querySelector('.menu-version').textContent='v7.3.5';
+nwSync();document.title='Ball Battle 7.3.6 — New Worlds & Skins';document.querySelector('.menu-version').textContent='v7.3.6';
 
 requestAnimationFrame(loop);
 </script></body></html>

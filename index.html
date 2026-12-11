@@ -114,10 +114,16 @@ const step=Math.abs(a.vx)>35?Math.sin(a.run)*.24:0;
 for(const side of [-1,1]){g.save();g.translate(side*12,-60);g.rotate(side*step+(side===1&&a.kick>0?-.8:0));block(-11,0,22,57,'#252629','#36383b','#141517');px(-7,12,10,5,'#303135');px(-11,47,22,10,'#141518');px(-11,53,22,4,'#47b51b');g.restore()}
 block(-23,-115,46,57,'#222326','#353639','#111214');px(-18,-110,36,8,'#18191b');px(-2,-103,4,36,'#121315');px(-13,-104,2,17,'#757677');px(11,-104,2,17,'#757677');px(-14,-78,28,12,'#191a1d');px(-10,-78,20,3,'#303236');
 for(const side of [-1,1]){g.save();g.translate(side*34,-114);g.rotate(side*step*.7);block(-10,0,20,52,'#202124','#303235','#111214');px(-10,35,20,5,'#368f17');px(-10,40,20,8,'#61d927');px(-7,48,14,4,'#232527');g.save();g.shadowColor='#65ff28';g.shadowBlur=5;for(let k=0;k<3;k++){let h=3+Math.floor((Math.sin(now*12+k*2+side)+1)*2);px(-8+k*6,39-h,4,h+5,k===1?'#b4ff65':'#45ed18')}g.restore();g.restore()}
-block(-26,-167,52,52,'#17191b','#303235','#101113');px(-20,-151,40,32,'#e5a16e');px(-20,-151,4,28,'#bd794f');px(16,-151,4,28,'#c68659');px(-20,-151,40,6,'#282a2d');
-const hair=[[-26,-167,52,9],[-26,-158,12,18],[-14,-158,10,12],[-4,-158,12,7],[8,-158,12,14],[20,-158,6,24],[-20,-149,6,8]];for(const [x,y,w,h] of hair)px(x,y,w,h,'#202225');px(-20,-164,12,5,'#36383a');px(-5,-160,10,5,'#303235');px(12,-164,8,6,'#303235');
-for(const x of [-15,4]){px(x,-141,12,3,'#252321');px(x,-137,12,9,'#fff5dc');px(x+4,-137,6,9,'#47bb1b');px(x+6,-136,3,7,'#163511');px(x+4,-137,3,3,'#d7ff9a')}px(-3,-129,6,4,'#bd794f');px(-6,-123,12,4,'#64372b');px(-5,-123,10,2,'#fff0d6');
-for(const side of [-1,1]){g.save();g.scale(side,1);px(15,-171,8,7,'#227c10');px(19,-176,5,8,'#52d51a');px(22,-178,3,5,'#83ef37');g.restore()}
+// Bare Minecraft head: exposed skin, separate hair and stepped horns.
+block(-24,-165,48,50,'#e6a16c','#f4bd8b','#b8754e');
+px(-27,-145,4,13,'#d58d5e');px(23,-145,4,13,'#c78155');
+px(-20,-120,40,5,'#d58b5e');px(-20,-146,3,23,'#efb07b');
+const hair=[[-24,-167,48,10],[-24,-157,48,5],[-24,-152,9,13],[-15,-152,9,7],[-6,-152,9,3],[3,-152,9,8],[12,-152,12,13]];
+for(const [x,y,w,h] of hair)px(x,y,w,h,'#17191b');
+px(-20,-165,11,5,'#36383b');px(-8,-167,10,5,'#292b2e');px(4,-164,10,5,'#343639');px(15,-160,6,7,'#25272a');
+for(const x of [-16,4]){px(x,-142,12,2,'#44352a');px(x,-138,12,8,'#fff5df');px(x+4,-138,6,8,'#3db71c');px(x+6,-137,3,6,'#183b13');px(x+4,-138,2,2,'#e2ffc5')}
+px(-2,-129,4,3,'#c58255');px(-7,-123,14,2,'#713e30');px(-9,-125,2,2,'#713e30');px(7,-125,2,2,'#713e30');px(-5,-121,10,1,'#f1b58b');
+for(const side of [-1,1]){g.save();g.scale(side,1);px(13,-171,10,6,'#237e13');px(17,-176,9,6,'#329f18');px(21,-181,7,6,'#55cc24');px(24,-185,5,5,'#83ec42');px(14,-170,4,4,'#67d82c');px(19,-175,3,4,'#91f34e');px(23,-180,2,4,'#b2ff72');g.restore()}
 g.restore();return;}const [base,accent,deep]=customSkin?customSkin.slice(4,7):colors[costume]||colors.cyber;
  const moving=Math.abs(a.vx)>35, stride=state==='over'&&celebrationTime>1.05?Math.sin(now*8+(a===p?0:1))*15:moving?Math.sin(a.run)*12:Math.sin(now*2.5)*2;
  const dance=danceMove(a),dancePhase=now*8+(a===p?0:1.4);const armSwing=party&&celebrationTime>1.05?(dance===0?Math.sin(dancePhase*1.3)*35:dance===1?Math.sin(dancePhase)*10:dance===2?Math.sin(dancePhase)*42:dance===3?Math.sin(dancePhase)*30:dance===4?Math.cos(dancePhase*2)*42:dance===5?Math.sin(dancePhase)*25:dance===6?Math.sin(dancePhase*1.2)*47:Math.sin(dancePhase*2)*36):moving?stride*.65:Math.sin(now*2)*2;
@@ -489,7 +495,7 @@ const nwBackdrop=backdrop;backdrop=function(){const d=nwMaps.find(d=>d[0]===worl
  g.fillStyle=top;g.fillRect(0,410,960,130);g.strokeStyle=accent+'66';g.lineWidth=2;for(let i=0;i<8;i++){g.beginPath();g.moveTo(0,420+i*16);g.lineTo(960,420+i*16);g.stroke()}g.restore()};
 const nwScenery=sceneryKind;sceneryKind=function(){return world.value.startsWith('nw_')?'photo':nwScenery()};
 const nwAtmos=atmosphere;atmosphere=function(){if(!world.value.startsWith('nw_'))nwAtmos()};
-nwSync();document.title='Ball Battle 7.3.4 — New Worlds & Skins';document.querySelector('.menu-version').textContent='v7.3.4';
+nwSync();document.title='Ball Battle 7.3.5 — New Worlds & Skins';document.querySelector('.menu-version').textContent='v7.3.5';
 
 requestAnimationFrame(loop);
 </script></body></html>
